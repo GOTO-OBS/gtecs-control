@@ -182,11 +182,8 @@ class APCPDU:
             raise OSError('SNMP tools not installed')
         address = self.address
         command = [snmpget, '-v', '1', '-c', 'public', address] + oid_arr
-        try:
-            output = subprocess.check_output(command).decode('ascii').split('\n')
-        except subprocess.CalledProcessError:
-            # TODO https://stackoverflow.com/questions/29824461
-            raise
+        output = subprocess.check_output(command, stderr=subprocess.STDOUT)
+        output = output.decode('ascii').split('\n')
 
         status = ''
         for i in range(len(output) - 1):
@@ -203,7 +200,8 @@ class APCPDU:
         for oid in oid_arr:
             command_oid_arr += [oid, 'i', value]
         command = [snmpset, '-v', '1', '-c', 'private', address] + command_oid_arr
-        output = subprocess.check_output(command).decode('ascii').split('\n')
+        output = subprocess.check_output(command, stderr=subprocess.STDOUT)
+        output = output.decode('ascii').split('\n')
         status = ''
         for i in range(len(output) - 1):
             status += output[i][-1]
@@ -287,7 +285,8 @@ class APCUPS:
             raise OSError('SNMP tools not installed')
         address = self.address
         command = [snmpget, '-v', '1', '-c', 'public', address] + oid_arr
-        output = subprocess.check_output(command).decode('ascii').split('\n')
+        output = subprocess.check_output(command, stderr=subprocess.STDOUT)
+        output = output.decode('ascii').split('\n')
         status = ''
         for i in range(len(output) - 1):
             status += output[i].split(' ')[-1]
@@ -303,7 +302,8 @@ class APCUPS:
         for oid in oid_arr:
             command_oid_arr += [oid, 'i', value]
         command = [snmpset, '-v', '1', '-c', 'private', address] + command_oid_arr
-        output = subprocess.check_output(command).decode('ascii').split('\n')
+        output = subprocess.check_output(command, stderr=subprocess.STDOUT)
+        output = output.decode('ascii').split('\n')
         status = ''
         for i in range(len(output) - 1):
             status += output[i][-1]
@@ -490,7 +490,8 @@ class APCATS:
             raise OSError('SNMP tools not installed')
         address = self.address
         command = [snmpget, '-v', '1', '-c', 'public', address] + oid_arr
-        output = subprocess.check_output(command).decode('ascii').split('\n')
+        output = subprocess.check_output(command, stderr=subprocess.STDOUT)
+        output = output.decode('ascii').split('\n')
         status = ''
         for i in range(len(output) - 1):
             status += output[i].split(' ')[-1]
@@ -552,7 +553,8 @@ class EPCPDU:
             raise OSError('SNMP tools not installed')
         address = self.address
         command = [snmpget, '-v', '1', '-c', 'public', address] + oid_arr
-        output = subprocess.check_output(command).decode('ascii').split('\n')
+        output = subprocess.check_output(command, stderr=subprocess.STDOUT)
+        output = output.decode('ascii').split('\n')
         status = ''
         for i in range(len(output) - 1):
             status += output[i][-1]
@@ -568,7 +570,8 @@ class EPCPDU:
         for oid in oid_arr:
             command_oid_arr += [oid, 'i', value]
         command = [snmpset, '-v', '1', '-c', 'private', address] + command_oid_arr
-        output = subprocess.check_output(command).decode('ascii').split('\n')
+        output = subprocess.check_output(command, stderr=subprocess.STDOUT)
+        output = output.decode('ascii').split('\n')
         status = ''
         for i in range(len(output) - 1):
             status += output[i][-1]
