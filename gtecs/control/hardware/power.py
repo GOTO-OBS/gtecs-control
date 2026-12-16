@@ -339,6 +339,8 @@ class APCUPS:
 
     def outlet_status(self):
         """Return the current status of the outlets."""
+        if len(self.outlets) == 0:
+            raise ValueError('This UPS has no controllable outlets')
         outlet = 0  # all
         oid_arr = self._initialise_oid_array(self.command_oids['OUTLET'], outlet)
         out = self._snmpget(oid_arr)
@@ -346,18 +348,24 @@ class APCUPS:
 
     def on(self, outlet):
         """Turn on the given outlet."""
+        if len(self.outlets) == 0:
+            raise ValueError('This UPS has no controllable outlets')
         oid_arr = self._initialise_oid_array(self.command_oids['OUTLET'], outlet)
         out = self._snmpset(oid_arr, self.commands['ON'])
         return out
 
     def off(self, outlet):
         """Turn off the given outlet."""
+        if len(self.outlets) == 0:
+            raise ValueError('This UPS has no controllable outlets')
         oid_arr = self._initialise_oid_array(self.command_oids['OUTLET'], outlet)
         out = self._snmpset(oid_arr, self.commands['OFF'])
         return out
 
     def reboot(self, outlet):
         """Reboot the given outlet."""
+        if len(self.outlets) == 0:
+            raise ValueError('This UPS has no controllable outlets')
         oid_arr = self._initialise_oid_array(self.command_oids['OUTLET'], outlet)
         out = self._snmpset(oid_arr, self.commands['REBOOT'])
         return out

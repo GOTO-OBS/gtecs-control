@@ -160,12 +160,12 @@ class PowerDaemon(BaseDaemon):
                 if unit_params['CLASS'] == 'APCPDU':
                     self.power_units[unit_name] = APCPDU(
                         unit_params['IP'],
-                        len(unit_params['NAMES'])
+                        outlets=len(unit_params['NAMES']) if 'NAMES' in unit_params else 0
                     )
                 elif unit_params['CLASS'] == 'APCUPS':
                     self.power_units[unit_name] = APCUPS(
                         unit_params['IP'],
-                        outlets=len(unit_params['NAMES'])
+                        outlets=len(unit_params['NAMES']) if 'NAMES' in unit_params else 0
                     )
                 elif unit_params['CLASS'] == 'APCUPS_USB':
                     self.power_units[unit_name] = APCUPS_USB(
@@ -175,16 +175,17 @@ class PowerDaemon(BaseDaemon):
                 elif unit_params['CLASS'] == 'APCATS':
                     self.power_units[unit_name] = APCATS(unit_params['IP'])
                 elif unit_params['CLASS'] == 'EPCPDU':
-                    unit_outlets = len(unit_params['NAMES'])
-                    self.power_units[unit_name] = EPCPDU(unit_params['IP'], unit_outlets)
+                    self.power_units[unit_name] = EPCPDU(
+                        unit_params['IP'],
+                        outlets=len(unit_params['NAMES']) if 'NAMES' in unit_params else 0
+                    )
                 elif unit_params['CLASS'] == 'ETHPDU':
-                    unit_outlets = len(unit_params['NAMES'])
                     nc = bool(unit_params['NC'] != '0') if 'NC' in unit_params else False
                     self.power_units[unit_name] = ETHPDU(
                         unit_params['IP'],
                         int(unit_params['PORT']),
-                        unit_outlets,
-                        nc,
+                        outlets=len(unit_params['NAMES']) if 'NAMES' in unit_params else 0,
+                        normally_closed=nc,
                     )
 
                 # Connection successful
@@ -218,7 +219,7 @@ class PowerDaemon(BaseDaemon):
             try:
                 power = self.power_units[unit_name]
                 temp_status = {}
-                if hasattr(power, 'outlets'):
+                if hasattr(power, 'outlets') and len(power.outlets) > 0:
                     if power.unit_type == 'PDU':
                         outlet_statuses = power.status()
                     elif power.unit_type == 'UPS':
