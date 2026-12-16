@@ -20,6 +20,7 @@ from gtecs.control.conditions.local import (
     get_cloudwatcher_daemon,
     get_rain_daemon,
     get_rain_domealert,
+    get_rainsensors_daemon,
     get_vaisala_daemon,
 )
 from gtecs.control.conditions.misc import check_ping, get_diskspace_remaining, get_ups
@@ -300,16 +301,22 @@ class ConditionsDaemon(BaseDaemon):
             # Get readings from any standalone boards, connected to
             # the dome alert or with their own daemon
             if params.RAINDAEMON_URI != 'none':
-                try:
-                    if 'domealert' in params.RAINDAEMON_URI:
-                        rain_daemon_dict = get_rain_domealert(params.RAINDAEMON_URI)
-                    else:
-                        rain_daemon_dict = get_rain_daemon(params.RAINDAEMON_URI)
-                    rain_dict['total'] += rain_daemon_dict['total']
-                    rain_dict['unsafe'] += rain_daemon_dict['unsafe']
-                    rain_dict['dt'] = rain_daemon_dict['dt']
-                except Exception:
-                    self.log.error('Failed to get rain daemon info')
+                # We can have multiple rain daemons, we'll split by ;
+                uris = params.RAINDAEMON_URI.split(';')
+                for uri in uris:
+                    try:
+                        if 'domealert' in uri:
+                            rain_daemon_dict = get_rain_domealert(uri)
+                        elif 'rainsensors' in uri:
+                            rain_daemon_dict = get_rainsensors_daemon(uri)
+                        else:
+                            rain_daemon_dict = get_rain_daemon(uri)
+                        rain_dict['total'] += rain_daemon_dict['total']
+                        rain_dict['unsafe'] += rain_daemon_dict['unsafe']
+                        # Keep the oldest update time I guess??
+                        rain_dict['dt'] = max(rain_dict['dt'], rain_daemon_dict['dt'])
+                    except Exception:
+                        self.log.error('Failed to get rain daemon info')
 
             # We've attached rain boards to some of the Vaisalas,
             # so include them in the count too
@@ -320,7 +327,6 @@ class ConditionsDaemon(BaseDaemon):
                 ):
                     rain_dict['total'] += weather_data[source]['rainboard_total']
                     rain_dict['unsafe'] += weather_data[source]['rainboard_unsafe']
-                    # Use the longer update time I guess??
                     rain_dict['dt'] = max(rain_dict['dt'], weather_data[source]['dt'])
 
             if rain_dict['total'] > 0:

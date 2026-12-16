@@ -248,6 +248,42 @@ def get_rain_domealert(uri):
     return weather_dict
 
 
+def get_rainsensors_daemon(uri):
+    """Get rain readings from the rainsensors daemon."""
+    with Pyro4.Proxy(uri) as proxy:
+        proxy._pyroTimeout = 5
+        proxy._pyroSerializer = 'serpent'
+        data = proxy.get_state()
+
+    weather_dict = {}
+
+    weather_dict['update_time'] = Time(data['date'], precision=0).iso
+    dt = Time.now() - Time(weather_dict['update_time'])
+    weather_dict['dt'] = int(dt.to('second').value)
+
+    total_boards = 0
+    unsafe_boards = 0
+    for key in data:
+        if isinstance(key, int):
+            total_boards += 1
+            unsafe = data[key] == 1
+            unsafe_boards += int(unsafe)
+    if data['triggered'] and unsafe_boards == 0:
+        print("Warning: Inconsistent rain sensor data!")
+        unsafe_boards = total_boards
+    if not data['triggered_valid']:
+        unsafe_boards = total_boards
+
+    weather_dict['total'] = total_boards
+    weather_dict['unsafe'] = unsafe_boards
+    if total_boards == 0 or unsafe_boards > 0:
+        weather_dict['rain'] = True
+    else:
+        weather_dict['rain'] = False
+
+    return weather_dict
+
+
 def get_cloudwatcher_daemon(uri):
     """Get sky temperature reading from the CloudWatcher daemon."""
     with Pyro4.Proxy(uri) as proxy:
