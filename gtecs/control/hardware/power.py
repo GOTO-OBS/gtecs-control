@@ -244,7 +244,8 @@ class APCUPS:
         self.command_oids = {'STATUS': '4.1.1.0',
                              'PERCENT': '2.3.1.0',
                              'TIME': '2.2.3.0',
-                             'LOAD': '4.3.3.0',
+                             'LOAD': '4.2.3.0',
+                             'LOAD_HIGHPREC': '4.3.3.0',
                              'OUTLET': '12.3.2.1.3'}
         self.commands = {'ON': '1', 'OFF': '2', 'REBOOT': '3'}
         self.statuses = {'1': 'UNKNOWN',
@@ -332,9 +333,15 @@ class APCUPS:
 
     def load(self):
         """Return the current load on the UPS."""
-        oid_arr = self._initialise_oid_array(self.command_oids['LOAD'])
-        out = self._snmpget(oid_arr)
-        percent = float(out) / 10.
+        try:
+            oid_arr = self._initialise_oid_array(self.command_oids['LOAD_HIGHPREC'])
+            out = self._snmpget(oid_arr)
+            percent = float(out) / 10.
+        except subprocess.CalledProcessError:
+            # Not all UPSs have the high-precision load OID
+            oid_arr = self._initialise_oid_array(self.command_oids['LOAD'])
+            out = self._snmpget(oid_arr)
+            percent = float(out)
         return percent
 
     def outlet_status(self):
