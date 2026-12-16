@@ -21,6 +21,7 @@ from gtecs.control.conditions.local import (
     get_rain_daemon,
     get_rain_domealert,
     get_rainsensors_daemon,
+    get_temphum_daemon,
     get_vaisala_daemon,
 )
 from gtecs.control.conditions.misc import check_ping, get_diskspace_remaining, get_ups
@@ -166,9 +167,14 @@ class ConditionsDaemon(BaseDaemon):
 
         try:
             if source.startswith('PYRO:'):
-                uri = source
-                source = uri[5:].split('_')[0].lower()  # Extract source name from URI
-                weather_dict = get_vaisala_daemon(uri)
+                if 'temphum' in source:
+                    uri = source
+                    source = 'temphum'
+                    weather_dict = get_temphum_daemon(uri)
+                else:
+                    uri = source
+                    source = uri[5:].split('_')[0].lower()  # Extract source name from URI
+                    weather_dict = get_vaisala_daemon(uri)
             elif source == 'ing':
                 weather_dict = get_ing()
             elif source == 'aat':

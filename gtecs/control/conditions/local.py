@@ -186,6 +186,48 @@ def get_vaisala_daemon(uri):
     return weather_dict
 
 
+def get_temphum_daemon(uri):
+    """Get the current conditions from a local TempHum sensor."""
+    with Pyro4.Proxy(uri) as proxy:
+        proxy._pyroTimeout = 5
+        proxy._pyroSerializer = 'serpent'
+        data = proxy.get_reading()
+
+    weather_dict = {}
+
+    # temperature
+    try:
+        assert data['temperature_valid']
+        weather_dict['temperature'] = float(data['temperature'])
+    except Exception:
+        weather_dict['temperature'] = -999
+
+    # humidity
+    try:
+        assert data['humidity_valid']
+        weather_dict['humidity'] = float(data['humidity'])
+    except Exception:
+        weather_dict['humidity'] = -999
+
+    # dew point
+    try:
+        assert data['dew_point_valid']
+        weather_dict['dew_point'] = float(data['dew_point'])
+    except Exception:
+        weather_dict['dew_point'] = -999
+
+    # time
+    try:
+        weather_dict['update_time'] = Time(data['date'], precision=0).iso
+        dt = Time.now() - Time(data['date'])
+        weather_dict['dt'] = int(dt.to('second').value)
+    except Exception:
+        weather_dict['update_time'] = -999
+        weather_dict['dt'] = -999
+
+    return weather_dict
+
+
 def get_rain_daemon(uri):
     """Get rain readings from the rain daemon, or a Vaisala with additional RG-11 boards."""
     with Pyro4.Proxy(uri) as proxy:
