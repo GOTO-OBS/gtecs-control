@@ -12,22 +12,23 @@ def get_ups():
     percents = []
     statuses = []
     for unit_name in params.POWER_UNITS:
-        unit_class = params.POWER_UNITS[unit_name]['CLASS']
-        if 'UPS' not in unit_class:
+        unit_params = params.POWER_UNITS[unit_name].copy()
+
+        if 'UPS' not in unit_params['CLASS']:
             continue
         else:
             try:
-                unit_ip = params.POWER_UNITS[unit_name]['IP']
-                if unit_class == 'APCUPS':
-                    unit_outlets = len(params.POWER_UNITS[unit_name]['NAMES'])
-                    ups = APCUPS(unit_ip, outlets=unit_outlets)
-                elif unit_class == 'APCUPS_USB':
-                    unit_port = int(params.POWER_UNITS[unit_name]['PORT'])
-                    ups = APCUPS_USB(unit_ip, unit_port)
-                elif unit_class == 'FakeUPS':
-                    ups = FakeUPS(unit_ip)
+                if unit_params['CLASS'] == 'APCUPS':
+                    ups = APCUPS(
+                        unit_params['IP'],
+                        outlets=len(unit_params['NAMES']) if 'NAMES' in unit_params else 0,
+                    )
+                elif unit_params['CLASS'] == 'APCUPS_USB':
+                    ups = APCUPS_USB(unit_params['IP'], int(unit_params['PORT']))
+                elif unit_params['CLASS'] == 'FakeUPS':
+                    ups = FakeUPS(unit_params['IP'])
                 else:
-                    raise ValueError('Unrecognised power class: "{}"'.format(unit_class))
+                    raise ValueError('Unrecognised power class: "{}"'.format(unit_params['CLASS']))
 
                 remaining = ups.percent_remaining()
                 percents.append(remaining)
